@@ -36,7 +36,7 @@ function initEntrance() {
 
     introContent?.classList.add("is-playing");
     video.currentTime = 0;
-    video.muted = false;
+    video.muted = true;
 
     try {
       await video.play();
