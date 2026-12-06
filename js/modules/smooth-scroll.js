@@ -10,7 +10,9 @@ function initSmoothScroll() {
   let rafId = 0;
   let lastTime = 0;
   let isAnimating = false;
-  const ease = 0.055;
+  const wheelEase = 0.055;
+  const anchorEase = 0.14;
+  let activeEase = wheelEase;
 
   const maxScroll = () =>
     Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -41,7 +43,7 @@ function initSmoothScroll() {
   const step = (now) => {
     const dt = lastTime ? Math.min(now - lastTime, 64) : 16.667;
     lastTime = now;
-    const factor = 1 - Math.pow(1 - ease, dt / 16.667);
+    const factor = 1 - Math.pow(1 - activeEase, dt / 16.667);
     const diff = target - current;
     if (Math.abs(diff) < 0.25) {
       current = target;
@@ -82,6 +84,7 @@ function initSmoothScroll() {
         current = window.scrollY;
         target = current;
       }
+      activeEase = wheelEase;
       target = clamp(target + normalizeDelta(event));
       start();
     },
@@ -111,11 +114,15 @@ function initSmoothScroll() {
     if (!destination) return;
 
     event.preventDefault();
-    if (!isAnimating) {
-      current = window.scrollY;
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
     }
-    const top = destination.getBoundingClientRect().top + window.scrollY;
-    target = clamp(top);
+    isAnimating = false;
+    lastTime = 0;
+    current = window.scrollY;
+    activeEase = anchorEase;
+    target = clamp(destination.offsetTop);
     start();
     if (window.history?.pushState) {
       window.history.pushState(null, "", hash);
