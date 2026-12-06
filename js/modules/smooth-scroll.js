@@ -1,6 +1,32 @@
 function initSmoothScroll() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  if (window.matchMedia("(pointer: coarse)").matches) return;
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const usesCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+  const clearAnchorFromUrl = () => {
+    if (window.history?.replaceState) {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    }
+  };
+
+  if (prefersReducedMotion || usesCoarsePointer) {
+    document.addEventListener("click", (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+      if (!link) return;
+      const hash = link.getAttribute("href");
+      if (!hash || hash === "#") return;
+      const destination = document.querySelector(hash);
+      if (!destination) return;
+
+      event.preventDefault();
+      if (link.classList.contains("scroll-cue")) {
+        const distance = Math.min(window.innerHeight * 0.3, 280);
+        window.scrollBy({ top: distance, behavior: prefersReducedMotion ? "auto" : "smooth" });
+      } else {
+        destination.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+      }
+      clearAnchorFromUrl();
+    });
+    return;
+  }
 
   // Prevent CSS scroll-behavior: smooth from fighting per-frame window.scrollTo
   document.documentElement.style.scrollBehavior = "auto";
@@ -10,8 +36,9 @@ function initSmoothScroll() {
   let rafId = 0;
   let lastTime = 0;
   let isAnimating = false;
-  const wheelEase = 0.055;
-  const anchorEase = 0.14;
+  const wheelEase = 0.035;
+  const anchorEase = 0.065;
+  const cueEase = 0.025;
   let activeEase = wheelEase;
 
   const maxScroll = () =>
@@ -121,12 +148,13 @@ function initSmoothScroll() {
     isAnimating = false;
     lastTime = 0;
     current = window.scrollY;
-    activeEase = anchorEase;
-    target = clamp(destination.offsetTop);
+    const isScrollCue = link.classList.contains("scroll-cue");
+    activeEase = isScrollCue ? cueEase : anchorEase;
+    target = isScrollCue
+      ? clamp(current + Math.min(window.innerHeight * 0.3, 280))
+      : clamp(destination.offsetTop);
     start();
-    if (window.history?.pushState) {
-      window.history.pushState(null, "", hash);
-    }
+    clearAnchorFromUrl();
   });
 }
 
