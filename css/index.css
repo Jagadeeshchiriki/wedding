@@ -91,7 +91,7 @@ a { color: inherit; }
 .hero h2 i { display: block; margin: 7px 0 9px; color: #fff; font-size: .48em; font-weight: 400; }
 .hero__subline { margin: 20px 0 18px; color: #fff8e7; font: 700 .6rem/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; }
 .hero__date { margin: 0; color: #fff8e7; font: 600 clamp(.73rem, 1.4vw, .88rem)/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; }
-.scroll-cue { position: absolute; z-index: 2; bottom: 28px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 12px; transform: translateX(-50%); color: white; font: 600 .59rem var(--sans); letter-spacing: .24em; text-decoration: none; text-transform: uppercase; }
+.scroll-cue { position: absolute; z-index: 2; bottom: 28px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 12px; transform: translateX(-50%); color: white; font: 500 .69rem var(--sans); letter-spacing: .34em; text-decoration: none; text-transform: uppercase; }
 .scroll-cue { opacity: 0; }
 .scroll-cue i { position: relative; width: 1px; height: 12px; overflow: hidden; background: rgba(255,255,255,.38); }
 .scroll-cue i::after { content: ""; position: absolute; inset: -100% 0 auto; height: 100%; background: white; animation: scroll-line 2s infinite; }
